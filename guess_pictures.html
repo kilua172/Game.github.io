@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Угадай персонажа из "Крестоносца"</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: linear-gradient(135deg, #0c0c2e 0%, #1a1a3e 50%, #2d1b33 100%);
+            color: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></svg>');
+            z-index: -1;
+        }
+        
+        .main {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(10, 10, 40, 0.85);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid rgba(120, 120, 180, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #8b0000 0%, #a52a2a 50%, #8b0000 100%);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #d4af37;
+            position: relative;
+        }
+        
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, transparent 0%, #d4af37 50%, transparent 100%);
+        }
+        
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            color: #f5f5f5;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            letter-spacing: 1px;
+        }
+        
+        h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: #d4af37;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background: rgba(20, 20, 60, 0.7);
+            border-bottom: 1px solid rgba(120, 120, 180, 0.3);
+        }
+        
+        .info-item {
+            text-align: center;
+        }
+        
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #d4af37;
+        }
+        
+        .image-container {
+            padding: 30px 20px;
+            text-align: center;
+            background: rgba(15, 15, 45, 0.7);
+        }
+        
+        .my_image {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.7);
+            border: 2px solid #d4af37;
+            transition: transform 0.3s ease;
+        }
+        
+        .my_image:hover {
+            transform: scale(1.02);
+        }
+        
+        .buttons-container {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            background: rgba(25, 25, 65, 0.7);
+        }
+        
+        .my_button {
+            background: linear-gradient(to bottom, #3a3a6d 0%, #2a2a5d 100%);
+            color: #f5f5f5;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cinzel', serif;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(120, 120, 180, 0.5);
+        }
+        
+        .my_button:hover {
+            background: linear-gradient(to bottom, #4a4a7d 0%, #3a3a6d 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.4);
+        }
+        
+        .my_button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Стили для кнопок после выбора */
+        .my_button.correct {
+            background: linear-gradient(to bottom, #2d6a2d 0%, #1e4a1e 100%);
+            border: 1px solid #4caf50;
+        }
+        
+        .my_button.incorrect {
+            background: linear-gradient(to bottom, #8b0000 0%, #6b0000 100%);
+            border: 1px solid #ff4444;
+        }
+
+        /* Кнопка Новая игра */
+        .new-game-button {
+            background: linear-gradient(to bottom, #d4af37 0%, #b8941f 100%);
+            color: #1a1a3e;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            margin: 20px auto;
+            display: block;
+            border: 2px solid #f5f5f5;
+        }
+        
+        .new-game-button:hover {
+            background: linear-gradient(to bottom, #e5bf47 0%, #c9a427 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.4);
+        }
+        
+        .game-over-message {
+            text-align: center;
+            padding: 20px;
+            background: rgba(139, 0, 0, 0.8);
+            margin: 20px;
+            border-radius: 10px;
+            border: 2px solid #d4af37;
+        }
+        
+        .game-over-message h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #f5f5f5;
+        }
+        
+        .game-over-message p {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: rgba(10, 10, 40, 0.9);
+            border-top: 1px solid rgba(120, 120, 180, 0.3);
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            .buttons-container {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        /* Эффект частиц */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(212, 175, 55, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(20px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="main">
+        <div class="header">
+            <h1>Угадай персонажа из "Крестоносца"</h1>
+            <h2>Проверь свои знания</h2>
+        </div>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <div>Картинок:</div>
+                <div class="info-value" id="count_pictures">0</div>
+            </div>
+            <div class="info-item">
+                <div>Счёт:</div>
+                <div class="info-value"><span id="score">0</span> / <span id="attempts">0</span></div>
+            </div>
+            <div class="info-item">
+                <div>Осталось попыток:</div>
+                <div class="info-value" id="remaining-attempts">10</div>
+            </div>
+        </div>
+        
+        <div class="image-container">
+            <img id="character-image" class="my_image fade-in" src="" alt="Персонаж Крестоносца">
+        </div>
+        
+        <div id="game-content">
+            <div class="buttons-container" id="buttons-container">
+                <!-- Кнопки будут добавлены через JavaScript -->
+            </div>
+        </div>
+        
+        <div id="game-over-container" style="display: none;">
+            <!-- Контейнер для сообщения о конце игры -->
+        </div>
+        
+        <footer>
+            Разработал: Бабин Н.<br>2025 г
+        </footer>
+        
+        <audio id="tada-sound">
+            <source src="sounds/line_open.mp3" type="audio/mpeg">
+        </audio>
+        <audio id="wrong-sound">
+            <source src="sounds/100-k-1-wrong-answer.mp3" type="audio/mpeg">
+        </audio>
+        <audio id="game-over-sound">
+            <source src="sounds/game-over.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        // Массив с именами картинок
+        const allCharacters = ["Лоргон", "Айвен", "Рунбора", "Зегель", "Оннун", "Игомонд", "Иглик", "Жельф", "Лиаф", "Брани"];
+        
+        // Переменные игры
+        let availableCharacters = [];
+        let score = 0;
+        let attempts = 0;
+        let remainingAttempts = 10;
+        let currentCharacterIndex = 0;
+        let gameActive = true;
+
+        // Инициализация игры
+        function initGame() {
+            availableCharacters = [...allCharacters].sort(() => 0.5 - Math.random());
+            score = 0;
+            attempts = 0;
+            remainingAttempts = 10;
+            currentCharacterIndex = 0;
+            gameActive = true;
+            
+            document.getElementById("score").textContent = score;
+            document.getElementById("attempts").textContent = attempts;
+            document.getElementById("remaining-attempts").textContent = remainingAttempts;
+            document.getElementById("count_pictures").textContent = allCharacters.length;
+            
+            // Показываем игровое поле, скрываем сообщение о конце игры
+            document.getElementById("game-content").style.display = 'block';
+            document.getElementById("game-over-container").style.display = 'none';
+            
+            createButtons();
+        }
+
+        // Функция для получения случайных неповторяющихся вариантов ответов
+        function getRandomOptions(correctAnswer, count) {
+            const options = new Set([correctAnswer]);
+            
+            // Создаем массив всех неправильных вариантов (все персонажи кроме правильного)
+            const wrongOptions = allCharacters.filter(char => char !== correctAnswer);
+            
+            // Перемешиваем неправильные варианты
+            const shuffledWrongOptions = [...wrongOptions].sort(() => 0.5 - Math.random());
+            
+            // Добавляем случайные неправильные варианты пока не наберем нужное количество
+            while (options.size < count && options.size < allCharacters.length) {
+                const randomOption = shuffledWrongOptions[options.size - 1];
+                options.add(randomOption);
+            }
+            
+            // Преобразуем Set обратно в массив и перемешиваем
+            const result = Array.from(options);
+            return result.sort(() => 0.5 - Math.random());
+        }
+
+        // Функция для завершения игры
+        function endGame() {
+            gameActive = false;
+            
+            const gameOverContainer = document.getElementById("game-over-container");
+            const finalScore = score;
+            const totalAttempts = attempts;
+            
+            gameOverContainer.innerHTML = `
+                <div class="game-over-message">
+                    <h3>Игра окончена!</h3>
+                    <p>Вы угадали <strong>${finalScore}</strong> из <strong>${totalAttempts}</strong> персонажей</p>
+                    <p>Ваш результат: <strong>${Math.round((finalScore / totalAttempts) * 100)}%</strong></p>
+                    <button class="new-game-button" onclick="initGame()">Новая игра</button>
+                </div>
+            `;
+            
+            // Показываем сообщение о конце игры, скрываем игровое поле
+            document.getElementById("game-content").style.display = 'none';
+            gameOverContainer.style.display = 'block';
+            
+            // Воспроизводим звук окончания игры (если есть)
+            const gameOverSound = document.getElementById("game-over-sound");
+            if (gameOverSound) {
+                gameOverSound.play().catch(e => console.log("Audio play failed:", e));
+            }
+        }
+
+        // Функция для создания кнопок
+        function createButtons() {
+            if (!gameActive) return;
+            
+            // Если прошли всех персонажей, начинаем заново с нового случайного порядка
+            if (currentCharacterIndex >= availableCharacters.length) {
+                availableCharacters = [...allCharacters].sort(() => 0.5 - Math.random());
+                currentCharacterIndex = 0;
+            }
+            
+            const correctCharacter = availableCharacters[currentCharacterIndex];
+            const options = getRandomOptions(correctCharacter, 4);
+            
+            const imageContainer = document.getElementById("character-image");
+            imageContainer.src = `${correctCharacter}.jpg`;
+            imageContainer.alt = `Персонаж ${correctCharacter}`;
+            imageContainer.classList.add('fade-in');
+            
+            // Создаем кнопки для всех вариантов ответов
+            const buttons = options.map(character => 
+                `<button class="my_button" data-name="${character}">${character}</button>`
+            );
+
+            // Добавляем кнопки в контейнер
+            document.getElementById('buttons-container').innerHTML = buttons.join('');
+
+            // Добавляем обработчики событий для кнопок
+            document.querySelectorAll('.my_button').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (!gameActive) return;
+                    
+                    const selectedName = this.getAttribute('data-name');
+                    const isCorrect = selectedName === correctCharacter;
+                    
+                    // Отключаем все кнопки после выбора
+                    document.querySelectorAll('.my_button').forEach(btn => {
+                        btn.disabled = true;
+                        // Подсвечиваем правильный ответ зеленым, неправильные - красным
+                        if (btn.getAttribute('data-name') === correctCharacter) {
+                            btn.classList.add('correct');
+                        } else if (btn === this && !isCorrect) {
+                            btn.classList.add('incorrect');
+                        }
+                    });
+                    
+                    setTimeout(() => {
+                        attempts++;
+                        remainingAttempts--;
+                        
+                        document.getElementById('attempts').textContent = attempts;
+                        document.getElementById('remaining-attempts').textContent = remainingAttempts;
+                        
+                        if (isCorrect) {
+                            score++;
+                            document.getElementById('score').textContent = score;
+                            document.getElementById('tada-sound').play();
+                        } else {
+                            document.getElementById('wrong-sound').play();
+                        }
+                        
+                        // Проверяем, не закончились ли попытки
+                        if (remainingAttempts <= 0) {
+                            endGame();
+                            return;
+                        }
+                        
+                        // Переходим к следующему персонажу
+                        currentCharacterIndex++;
+                        
+                        // Удаляем класс анимации и добавляем его снова для перезапуска
+                        imageContainer.classList.remove('fade-in');
+                        setTimeout(() => {
+                            imageContainer.classList.add('fade-in');
+                        }, 10);
+                        
+                        createButtons();
+                    }, 1500); // Задержка для показа результата
+                });
+            });
+        }
+
+        // Функция для создания частиц
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Случайная позиция и задержка анимации
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 15}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Инициализация игры при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initGame();
+            createParticles();
+        });
+    </script>
+</body>
+</html>
